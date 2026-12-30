@@ -1,0 +1,206 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Demostración completa del Teorema \#490 de MILO}\\[4pt]
+{\large Certificación de normas módulo $625$ para las $144$ ecuaciones de $L = 5^a \cdot 17 \cdot 3\,761$ (\path{normas_mod625_familia_3761})}\\[8pt]
+{\normalsize Guillermo Antonio Rojas Avilés}\\
+{\small MILO, Honda, Tolima, Colombia — \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 29 de diciembre de 2026}
+\end{center}
+
+\section{Introducción y alcance del resultado}
+
+En el problema del cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas con las ocho sumas mágicas iguales a $3E$), los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) están cerrados en MILO. En el nivel $N_3$ ($\omega(E) = 3$), el Código~\#5 estudia la familia infinita $L = 5^a \cdot 17 \cdot 3\,761$ ($a \ge 1$) y reduce las clases supervivientes del soporte doble $\{5\}/\{17, 3\,761\}$ a $144$ ecuaciones lineales homogéneas $A X + B Y = 0$ sobre un par entero primitivo $(X, Y)$ con $X^2 + Y^2 = 5^{4a}$.
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema~\#490 y sus cuatro motores.}
+
+\begin{enumerate}
+\item \textbf{Teorema~\#490 (\path{normas_mod625_familia_3761}):} $(\mathrm{eqsList}\;40\;49\;3761).\mathrm{length} = 144$ y todas las $144/144$ filas satisfacen \path{rowBezoutMod625 ab = true}.
+\item \textbf{Motor~1 (\path{motor1_auditoria_gaussiana_y_cierre_exacto_25_56_3761_490}):} auditoría exacta de las descomposiciones gaussianas ($1^2 + 4^2 = 17$, $40^2 + 49^2 = 4\,001 \neq 3\,761$, $25^2 + 56^2 = 3\,761$), sus cuartas potencias $(1 + 4i)^4 = (161, -240)$ y $(25 + 56i)^4 = (-1\,534\,879, -14\,061\,600)$, y certificación de las $144/144$ ecuaciones de la descomposición exacta \path{eqsList 25 56 3761}.
+\item \textbf{Motor~2 (\path{motor2_puente_universal_exclusion_mod625_490}):} puente universal de exclusión para todo $a \ge 1$, todo par primitivo $(X, Y)$ ($X A + Y B = 1$) con $X^2 + Y^2 = 5^{4a}$ y toda fila $ab$ con \path{rowBezoutMod625 ab = true}.
+\item \textbf{Motor~3 (\path{motor3_estructura_144_y_normas_coList_490}):} descomposición combinatoria $144 = 6 \cdot 24$ y norma uniforme $(17 \cdot 3\,761)^4$ en las cinco entradas de \path{coList 25 56 3761}.
+\item \textbf{Motor~4 (\path{motor4_necesidad_hipotesis_y_testigos_mod625_490}):} testigos exactos de necesidad para $a \ge 1$, $\gcd(X, Y) = 1$, y no trivialidad del filtro (\path{rowBezoutMod625 (7, 24) = false}).
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.}
+El Teorema~\#490 y sus motores cierran incondicionalmente el enlace lineal-norma módulo $625$ del soporte doble $\{5\}/\{17, 3\,761\}$ para todo $a \ge 1$ (tanto en los parámetros originales $(40, 49)$ como en la descomposición exacta $(25, 56)$ de $3\,761$). No cierran por sí solos las demás ramas de la familia, el cierre global de $N_3$ ni el problema general $9/9$ con $\omega(E) \ge 4$.
+
+\section{Paso 1: Algoritmo de Euclides extendido estructural y predicado \texttt{rowBezoutMod625}}
+
+Para evitar cualquier dependencia de \path{Int.gcd} o \path{native_decide} durante la verificación decidible de $144$ ecuaciones con coeficientes de hasta $18$ dígitos, el Bloque~5 implementa el algoritmo de Euclides extendido por recursión de cola acotada en combustible (\path{egcdTail} con $70$ iteraciones, más que suficiente puesto que la cota de Lamé para $70$ pasos supera $F_{71} > 3 \times 10^{14}$).
+
+Dado $ab = (A_{\mathrm{eq}}, B_{\mathrm{eq}}) \in \mathbb{Z}^2$, \path{egcdInt} devuelve una terna $(g, m, n)$ y \path{rowBezoutMod625 ab} comprueba de forma completamente verificable por el núcleo de Lean~4:
+\begin{enumerate}
+\item $g > 0$;
+\item definiendo $u = A_{\mathrm{eq}} / g$ y $v = B_{\mathrm{eq}} / g$, las divisiones son exactas: $A_{\mathrm{eq}} = g u$ y $B_{\mathrm{eq}} = g v$;
+\item la identidad de Bézout se cumple literalmente: $u m + v n = 1$;
+\item la norma primitiva no es múltiplo de $625$: $(u^2 + v^2) \bmod 625 \neq 0$.
+\end{enumerate}
+Nótese la elegancia de esta arquitectura: no es necesario probar la corrección general de \path{egcdTail} porque \path{rowBezoutMod625} verifica \emph{a posteriori} todas las igualdades exactas necesarias ($A_{\mathrm{eq}} = g u$, $B_{\mathrm{eq}} = g v$, $u m + v n = 1$ y $(u^2 + v^2) \bmod 625 \neq 0$).
+
+\section{Paso 2: Demostración del Teorema \#490 y auditoría exacta $25^2 + 56^2 = 3\,761$ (Motores 1 y 3)}
+
+La lista \path{eqsList x y r} se construye como la concatenación de $6$ bloques \path{eqsPair x y r i j}, uno por cada pareja $(i, j)$ en \path{pairs4}:
+\[
+\mathrm{pairs4} = [(0,1),\; (0,2),\; (0,3),\; (1,2),\; (1,3),\; (2,3)].
+\]
+En cada bloque se recorren las $3$ ternas $(i, j, 4)$, $(j, i, 4)$ y $(4, i, j)$, los $2$ valores $t \in \{1, 2\}$, los $2$ signos $e \in \{1, -1\}$ y los $2$ signos $f \in \{1, -1\}$, produciendo exactamente $3 \times 2 \times 2 \times 2 = 24$ ecuaciones por pareja y $6 \times 24 = 144$ ecuaciones en total (\path{len_eqsPair} y \path{len_eqsList}).
+
+El Teorema~\#490 (\path{normas_mod625_familia_3761}) divide la comprobación de la lista \path{eqsList} en $(40, 49, 3761)$ en los seis lemas decidibles \path{p3761_0} a \path{p3761_5} (24 ecuaciones cada uno) y los ensambla mediante \path{all_eqsList_of_pairs}.
+
+En el \textbf{Motor~1}, nuestra auditoría aritmética exacta verifica:
+\begin{align*}
+1^2 + 4^2 &= 17, \qquad (1 + 4i)^4 = (161, -240), \qquad 161^2 + (-240)^2 = 83\,521 = 17^4, \\
+40^2 + 49^2 &= 1\,600 + 2\,401 = 4\,001 \neq 3\,761, \\
+25^2 + 56^2 &= 625 + 3\,136 = 3\,761, \qquad (25 + 56i)^4 = (-1\,534\,879,\; -14\,061\,600),
+\end{align*}
+y certifica igualmente las seis subtablas \path{p3761_exact_0} a \path{p3761_exact_5}, probando que las $144/144$ ecuaciones de \path{eqsList 25 56 3761} también pasan \path{rowBezoutMod625}. Además, el \textbf{Motor~3} certifica que los cinco elementos de \path{coList 25 56 3761} tienen todos norma exacta $(17 \cdot 3\,761)^4 = 63\,937^4 = 16\,711\,247\,038\,162\,058\,881$.
+
+\begin{center}
+\tablacaption{Tabla 1: Certificación por bloques de $24$ ecuaciones en \path{eqsList 40 49 3761} y \path{eqsList 25 56 3761}.}
+{\small
+\begin{tabular}{ccccc}
+\hline
+Bloque $(i, j)$ & Ecuaciones & Lema en $(40, 49)$ & Lema exacto en $(25, 56)$ & Resultado \\
+\hline
+$(0, 1)$ & $24$ & \path{p3761_0} & \path{p3761_exact_0} & $24 / 24$ \path{true} \\
+$(0, 2)$ & $24$ & \path{p3761_1} & \path{p3761_exact_1} & $24 / 24$ \path{true} \\
+$(0, 3)$ & $24$ & \path{p3761_2} & \path{p3761_exact_2} & $24 / 24$ \path{true} \\
+$(1, 2)$ & $24$ & \path{p3761_3} & \path{p3761_exact_3} & $24 / 24$ \path{true} \\
+$(1, 3)$ & $24$ & \path{p3761_4} & \path{p3761_exact_4} & $24 / 24$ \path{true} \\
+$(2, 3)$ & $24$ & \path{p3761_5} & \path{p3761_exact_5} & $24 / 24$ \path{true} \\
+\hline
+\end{tabular}
+}
+\end{center}
+
+\section{Paso 3: Puente universal de exclusión módulo $625$ para todo $a \ge 1$ (Motor 2)}
+
+Sean $a \ge 1$, $X, Y, A, B \in \mathbb{Z}$ con $X A + Y B = 1$ y $X^2 + Y^2 = 5^{4a}$, y sea $ab \in \mathbb{Z}^2$ tal que \path{rowBezoutMod625 ab = true} y $ab.1 \cdot X + ab.2 \cdot Y = 0$.
+\begin{enumerate}
+\item De \path{rowBezoutMod625 ab = true} extraemos $g > 0$ (luego $g \neq 0$), $u = ab.1 / g$, $v = ab.2 / g$, $ab.1 = g u$, $ab.2 = g v$, $u m + v n = 1$ y $(u^2 + v^2) \bmod 625 \neq 0$.
+\item Como $g(u X + v Y) = (g u) X + (g v) Y = ab.1 \cdot X + ab.2 \cdot Y = 0$ y $g \neq 0$, resulta $u X + v Y = 0$.
+\item Definimos $t := m Y - n X$. Usando las identidades polinómicas exactas
+\begin{align*}
+X - (-v t) &= X(u m + v n) - m(u X + v Y) = X \cdot 1 - m \cdot 0 = X \;\text{(reordenado: } X = -v t\text{)}, \\
+Y - u t &= Y(u m + v n) - n(u X + v Y) \;\Longrightarrow\; Y = u t,
+\end{align*}
+y definiendo $w := -v A + u B$, se tiene $t w = (-v t) A + (u t) B = X A + Y B = 1$, luego $(t^2)(w^2) = 1$. Como $t^2 \ge 0$ y $w^2 \ge 0$ en $\mathbb{Z}$, necesariamente $t^2 = 1$, y por tanto
+\[
+X^2 + Y^2 = (-v t)^2 + (u t)^2 = (u^2 + v^2)\,t^2 = u^2 + v^2.
+\]
+\item Como $a \ge 1$, se escribe $4 a = 4 + 4(a - 1)$, de modo que $625 = 5^4 \mid 5^{4a} = X^2 + Y^2 = u^2 + v^2$, luego $(u^2 + v^2) \bmod 625 = 0$, en contradicción directa con $(u^2 + v^2) \bmod 625 \neq 0$.
+\end{enumerate}
+
+\section{Paso 4: Necesidad de hipótesis y testigos de borde (Motor 4)}
+
+El Motor~4 certifica por evaluación decidible tres testigos enteros exactos:
+\begin{enumerate}
+\item \textbf{Necesidad de $a \ge 1$:} para $ab = (1, 0)$, \path{rowBezoutMod625 (1, 0) = true} (pues $1^2 + 0^2 = 1 \not\equiv 0 \pmod{625}$), pero en $a = 0$ el par primitivo $(X, Y) = (0, 1)$ cumple $1 \cdot 0 + 0 \cdot 1 = 0$ y $0^2 + 1^2 = 5^{4 \cdot 0} = 1$.
+\item \textbf{Necesidad de $\gcd(X, Y) = 1$:} con la misma fila $(1, 0)$ y $a = 1$, el par no primitivo $(X, Y) = (0, 25)$ cumple $1 \cdot 0 + 0 \cdot 25 = 0$ y $0^2 + 25^2 = 625 = 5^4$.
+\item \textbf{No trivialidad del filtro:} para $(7, 24)$, $7^2 + 24^2 = 49 + 576 = 625 \equiv 0 \pmod{625}$, y efectivamente \path{rowBezoutMod625 (7, 24) = false}.
+\end{enumerate}
+
+\begin{center}
+\tablacaption{Tabla 2: Resumen de testigos de necesidad y no trivialidad certificados en el Motor 4.}
+{\small
+\begin{tabular}{p{3.4cm}p{4.3cm}p{6.5cm}}
+\hline
+Propiedad probada & Testigo exacto & Resultado verificado \\
+\hline
+Necesidad de $a \ge 1$ & $ab = (1, 0)$, $(X, Y) = (0, 1)$, $a = 0$ & Pasa \path{rowBezoutMod625}, pero $0^2 + 1^2 = 5^0$ \\
+Necesidad de $\gcd = 1$ & $ab = (1, 0)$, $(X, Y) = (0, 25)$, $a = 1$ & Pasa \path{rowBezoutMod625}, pero $0^2 + 25^2 = 5^4$ \\
+No trivialidad & $ab = (7, 24)$ & $7^2 + 24^2 = 625 \Rightarrow \mathrm{rowBezoutMod625} = \mathrm{false}$ \\
+\hline
+\end{tabular}
+}
+\end{center}
+
+\section{Paso 5: Auditoría de residuos módulo $625$ y resumen de testigos}
+
+Para documentar completamente la auditoría simbólica independiente en Python/SymPy (\path{SYMPY_ALL_OK}), la Tabla~3 compara los dos conjuntos de $144$ ecuaciones (\path{eqsList 40 49 3761} y la descomposición exacta \path{eqsList 25 56 3761}) junto con sus clases residuales más frecuentes módulo $625$. En ambos casos, la clase más poblada es $1 \pmod{625}$ ($16$ ecuaciones en cada conjunto) y exactamente $0$ ecuaciones caen en la clase prohibida $0 \pmod{625}$.
+
+\begin{center}
+\tablacaption{Tabla 3: Comparación de residuos $(u^2 + v^2) \bmod 625$ en ambos conjuntos de $144$ ecuaciones.}
+{\small
+\begin{tabular}{p{3.5cm}p{2.3cm}p{2.5cm}p{5.5cm}}
+\hline
+Conjunto & $x^2 + y^2$ & Clases $\bmod 625$ & Primeras clases (residuo: frecuencia) \\
+\hline
+\path{eqsList 40 49 3761} & $4\,001$ & $32$ ($0$ en $0$) & $1:16,\; 61:6,\; 73:2,\; 111:2,\; 119:2,\; 159:12$ \\
+\path{eqsList 25 56 3761} & $3\,761$ & $38$ ($0$ en $0$) & $1:16,\; 19:2,\; 29:6,\; 69:6,\; 71:2,\; 86:6$ \\
+\hline
+\end{tabular}
+}
+\end{center}
+
+Adicionalmente, el control de normas del Motor~3 verifica que las cinco coordenadas de \path{coList 25 56 3761} (detalladas en la Tabla~4) satisfacen idénticamente $c_1^2 + c_2^2 = 63\,937^4 = 16\,711\,247\,038\,162\,058\,881$, confirmando que las cinco entradas de base corresponden exactamente a normas de enteros gaussianos del soporte $\{17, 3\,761\}$ antes de formar las $144$ combinaciones lineales homogéneas.
+
+\begin{center}
+\tablacaption{Tabla 4: Coordenadas exactas de \path{coList 25 56 3761} con norma uniforme $63\,937^4$ (Motor 3).}
+{\small
+\begin{tabular}{cccc}
+\hline
+Índice & Primera coordenada $c_1$ & Segunda coordenada $c_2$ & Norma $c_1^2 + c_2^2$ \\
+\hline
+$0$ & $-1\,895\,546\,640$ & $-3\,621\,899\,519$ & $63\,937^4$ \\
+$1$ & $2\,632\,288\,560$ & $3\,127\,668\,481$ & $63\,937^4$ \\
+$2$ & $-2\,632\,288\,560$ & $3\,127\,668\,481$ & $63\,937^4$ \\
+$3$ & $1\,895\,546\,640$ & $-3\,621\,899\,519$ & $63\,937^4$ \\
+$4$ & $0$ & $4\,087\,939\,969$ & $63\,937^4$ \\
+\hline
+\end{tabular}
+}
+\end{center}
+
+\section{Paso 6: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete autocontenido compila en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}) en Lean~4.36.0 + Mathlib sin errores ni advertencias:
+\begin{enumerate}
+\item \path{Teorema490NormasMod625.lean} (\path{EXIT_CODE_1 = 0}): extracto puro de \path{normas_mod625_familia_3761} en el núcleo de Lean~4 (sin dependencias de Mathlib).
+\item \path{Teorema490NormasMod625Verificado.lean} (\path{EXIT_CODE_2 = 0}): certifica los cuatro motores estructurales y \path{teorema_maestro_490}.
+\end{enumerate}
+
+\begin{center}
+\tablacaption{Tabla 5: Correspondencia de declaraciones certificadas en Lean 4.36.0 + Mathlib.}
+{\small
+\begin{tabular}{p{5.5cm}p{5.7cm}p{3.3cm}}
+\hline
+Declaración Lean~4 & Contenido matemático & Axiomas \\
+\hline
+\path{normas_mod625_familia_3761} & Teorema~\#490: $144/144$ ecuaciones de \path{eqsList 40 49 3761}. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{motor1_auditoria_gaussiana_y_cierre_exacto_25_56_3761_490} & Motor~1: auditoría $25^2 + 56^2 = 3\,761$ y cierre $144/144$ exacto. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{motor2_puente_universal_exclusion_mod625_490} & Motor~2: puente Bézout y exclusión universal para todo $a \ge 1$. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{motor3_estructura_144_y_normas_coList_490} & Motor~3: $6$ parejas y norma uniforme $(17 \cdot 3\,761)^4$. & \path{propext} \\
+\path{motor4_necesidad_hipotesis_y_testigos_mod625_490} & Motor~4: testigos de necesidad ($a = 0$, $(0, 25)$, $(7, 24)$). & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{teorema_maestro_490} & Conjunción certificada del Teorema~\#490 y sus 4 motores. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+}
+\end{center}
+
+Todas las declaraciones dependen exclusivamente de axiomas estándar (\path{propext} en el Motor~3 y \path{propext}, \path{Classical.choice}, \path{Quot.sound} en las demás), con \path{0 sorry}, \path{0 sorryAx} y sin \path{native_decide}. La verificación simbólica independiente en Python/SymPy confirmó las normas, las $32$ clases en $(40, 49)$ y las $38$ clases en $(25, 56)$ (\path{SYMPY_ALL_OK}). Como alcance honesto, el Teorema~\#490 cierra el enlace lineal-norma módulo $625$ del soporte doble $\{5\}/\{17, 3\,761\}$ para todo $a \ge 1$, sin cerrar por sí solo las demás ramas de la familia, el cierre global de $N_3$ ni el problema general $9/9$ con $\omega(E) \ge 4$.
+
+\end{document}

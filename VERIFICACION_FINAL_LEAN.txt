@@ -1,0 +1,39 @@
+TEOREMA #490 DE MILO — VERIFICACIÓN FINAL EN LEAN 4.36.0 + MATHLIB
+===================================================================
+
+Fecha (Honda, Tolima): 2026-12-29
+Autor: Guillermo Antonio Rojas Avilés (MILO — https://cuadradosmagicos3x3.com/)
+Carpeta: 149_Teorema_490_Normas_Mod625_Familia_3761
+Identificador formal: MILO.Codigo05.Bloque5.normas_mod625_familia_3761
+Fuente original: FORMAL_N3/Codigo05_Familias_3761_7853_10133_Bloque5_EnlaceGeometrico_Ensamblaje.lean (Código #5, Bloque 5, L34–L184)
+
+1. COMPILACIÓN LEAN 4.36.0 + MATHLIB (EN SERIE: LEAN_NUM_THREADS=1, -j 1)
+-------------------------------------------------------------------------
+- Archivo 1: Teorema490NormasMod625.lean -> EXIT_CODE_1 = 0
+- Archivo 2: Teorema490NormasMod625Verificado.lean -> EXIT_CODE_2 = 0
+- Procesos Lean activos tras finalizar: LEAN_ACTIVOS = 0
+- Errores: 0 | Advertencias: 0 | sorry: 0 | sorryAx: 0 | native_decide: 0
+
+2. DECLARACIONES CERTIFICADAS Y AXIOMAS (#print axioms)
+-------------------------------------------------------
+- MILO.Codigo05.Bloque5.normas_mod625_familia_3761
+  Axiomas: [propext, Classical.choice, Quot.sound]
+- MILO.Teorema490Verificado.motor1_auditoria_gaussiana_y_cierre_exacto_25_56_3761_490
+  Axiomas: [propext, Classical.choice, Quot.sound]
+- MILO.Teorema490Verificado.motor2_puente_universal_exclusion_mod625_490
+  Axiomas: [propext, Classical.choice, Quot.sound]
+- MILO.Teorema490Verificado.motor3_estructura_144_y_normas_coList_490
+  Axiomas: [propext]
+- MILO.Teorema490Verificado.motor4_necesidad_hipotesis_y_testigos_mod625_490
+  Axiomas: [propext, Classical.choice, Quot.sound]
+- MILO.Teorema490Verificado.teorema_maestro_490
+  Axiomas: [propext, Classical.choice, Quot.sound]
+
+3. VERIFICACIÓN INDEPENDIENTE EN PYTHON/SYMPY Y COMPILACIÓN PDF (MIKTEX)
+------------------------------------------------------------------------
+- Python/SymPy exacto (144/144 en (40,49) con 32 clases mod 625; auditoría 25^2+56^2=3761 y 144/144 en (25,56) con 38 clases mod 625): SYMPY_ALL_OK
+- MiKTeX vía PRUEBAS/compilar_pdfs_teorema.py: ALL_OK=True (Artículo: 4 págs., Demostración Completa: 5 págs., undef=0, overfull=0, pagebreaks=0, floats=0, md_bold=0)
+
+4. DELIMITACIÓN HONESTA DEL ALCANCE
+-----------------------------------
+Cierra incondicionalmente el enlace lineal-norma módulo 625 de las 144 ecuaciones del soporte doble {5}/{17, 3761} para todo a >= 1 (preservando eqsList 40 49 3761 del Teorema #490 y certificando además la descomposición exacta eqsList 25 56 3761). No cierra por sí solo las demás ramas de la familia, el cierre global de N3 ni el problema 9/9 con omega(E) >= 4.

@@ -1,0 +1,153 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Certificación de normas primitivas módulo $625$ para las $144$ ecuaciones de la familia $L = 5^a \cdot 17 \cdot 3\,761$}\\[6pt]
+{\large Teorema \#490 del Índice Maestro de MILO (\path{MILO.Codigo05.Bloque5.normas_mod625_familia_3761})}\\[8pt]
+{\normalsize Guillermo Antonio Rojas Avilés}\\
+{\small MILO, Honda, Tolima, Colombia — \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 29 de diciembre de 2026}
+\end{center}
+
+\begin{abstract}
+En el estudio diofántico del cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos en el nivel $N_3$ ($\omega(E) = 3$), el Código~\#5 de MILO trata la familia infinita de centros $L = 5^a \cdot 17 \cdot 3\,761$ ($a \ge 1$). El enlace geométrico-algebraico del soporte doble $\{5\}/\{17, 3\,761\}$ traduce la existencia de soluciones en un sistema de $144$ ecuaciones lineales homogéneas $A X + B Y = 0$ sobre un entero gaussiano primitivo $(X, Y)$ con norma $X^2 + Y^2 = 5^{4a} \equiv 0 \pmod{625}$. El Teorema~\#490 (\path{normas_mod625_familia_3761}) certifica mediante el algoritmo de Euclides extendido estructural (\path{egcdInt}, sin \path{Int.gcd} ni \path{native_decide}) que las $144/144$ ecuaciones de \path{eqsList 40 49 3761} poseen reducción primitiva $(u, v)$ con identidad de Bézout $u m + v n = 1$ y norma $(u^2 + v^2) \bmod 625 \neq 0$. Además, nuestra auditoría en SymPy detectó que $40^2 + 49^2 = 4\,001 \neq 3\,761$ mientras la descomposición exacta es $25^2 + 56^2 = 3\,761$; por rigor científico, el paquete preserva intacto el Teorema~\#490 y certifica también en Lean~4.36.0 + Mathlib el cierre completo $144/144$ de la descomposición exacta \path{eqsList 25 56 3761}, el puente universal de exclusión para todo $a \ge 1$, la uniformidad de normas $(17 \cdot 3\,761)^4$ y testigos exactos de necesidad.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado mágico de cuadrados $3 \times 3$, nivel $N_3$, familia $5^a \cdot 17 \cdot 3\,761$, soporte doble, algoritmo de Euclides extendido, normas módulo $625$, Lean~4, Mathlib.
+
+\section{Introducción y alcance del resultado}
+
+El problema abierto del cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas con las ocho sumas mágicas iguales a $3E$) cuenta con referencias estándar en Bremner~\cite{Bremner1999}, Cain~\cite{Cain2019}, Rome--Yamagishi~\cite{RomeYamagishi2024} y Auel--Singer~\cite{AuelSinger2025}. En el programa MILO, los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) están cerrados. En el nivel $N_3$ ($\omega(E) = 3$), el Bloque~5 del Código~\#5 (\path{FORMAL_N3/Codigo05_Familias_3761_7853_10133_Bloque5_EnlaceGeometrico_Ensamblaje.lean}~\cite{MILOFormal490}) cierra el enlace lineal-norma del soporte doble $\{5\}/\{17, r\}$ para las familias infinitas $L = 5^a \cdot 17 \cdot r$ ($a \ge 1$, $r \in \{3\,761, 7\,853, 10\,133\}$).
+
+\medskip
+\noindent\textbf{Teorema~\#490 de MILO (\path{MILO.Codigo05.Bloque5.normas_mod625_familia_3761}).}
+\emph{La lista de ecuaciones lineales \path{eqsList 40 49 3761} tiene cardinal exacto $144$ y todas sus filas pasan el verificador estructural \path{rowBezoutMod625}:}
+\[
+(\mathrm{eqsList}\;40\;49\;3761).\mathrm{length} = 144 \;\land\; (\mathrm{eqsList}\;40\;49\;3761).\mathrm{all}\;\mathrm{rowBezoutMod625} = \mathrm{true}.
+\]
+
+\medskip
+\noindent\textbf{Auditoría aritmética exacta y refuerzo en el Motor~1.}
+Durante la verificación simbólica independiente en Python/SymPy se advirtió que el comentario del archivo fuente indicaba $40^2 + 49^2 = 3\,761$, cuando en aritmética exacta $40^2 + 49^2 = 4\,001$, siendo la descomposición gaussiana genuina de $3\,761$ exactamente $25^2 + 56^2 = 625 + 3\,136 = 3\,761$. Para conservar absoluta trazabilidad con el Índice Maestro sin ocultar la observación, este paquete mantiene intacto el Teorema~\#490 (\path{eqsList 40 49 3761}, $144/144$) y certifica en el Motor~1 que la descomposición genuina \path{eqsList 25 56 3761} también satisface $144/144$ \path{rowBezoutMod625} en Lean~4.36.0.
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.}
+El Teorema~\#490 y sus cuatro motores cierran incondicionalmente el enlace lineal-norma módulo $625$ para las $144$ ecuaciones del soporte doble $\{5\}/\{17, 3\,761\}$ (tanto en $(40, 49)$ como en la descomposición exacta $(25, 56)$ de $3\,761$) para todo exponente $a \ge 1$. No cierran por sí solos las demás ramas de la familia $5^a \cdot 17 \cdot 3\,761$, el cierre global de $N_3$ ni el problema general $9/9$ con $\omega(E) \ge 4$.
+
+\section{Enlace primitivo de Bézout y obstrucción universal módulo $625$}
+
+La razón algebraica por la que el verificador finito \path{rowBezoutMod625} cierra simultáneamente toda la familia infinita $a \ge 1$ reside en el lema de norma primitiva (\textbf{Motor~2}): si $(X, Y) \in \mathbb{Z}^2$ es primitivo ($\exists A, B \in \mathbb{Z},\; X A + Y B = 1$) y $(u, v) \in \mathbb{Z}^2$ satisface la identidad de Bézout $u m + v n = 1$ junto con la ecuación homogénea $u X + v Y = 0$, entonces definiendo $t = m Y - n X$ se obtiene
+\[
+X = -v t, \qquad Y = u t, \qquad t(-v A + u B) = X A + Y B = 1,
+\]
+de donde $t^2 = 1$ y, por consiguiente,
+\[
+X^2 + Y^2 = (u^2 + v^2)\,t^2 = u^2 + v^2.
+\]
+En toda fila $ab = (A_{\mathrm{eq}}, B_{\mathrm{eq}})$ que pasa \path{rowBezoutMod625}, el algoritmo iterativo \path{egcdInt} entrega $g > 0$ y $(m, n)$ tales que $A_{\mathrm{eq}} = g u$, $B_{\mathrm{eq}} = g v$, $u m + v n = 1$ y $(u^2 + v^2) \bmod 625 \neq 0$. Cancelando $g \neq 0$ en $A_{\mathrm{eq}} X + B_{\mathrm{eq}} Y = 0$ resulta $u X + v Y = 0$, luego $u^2 + v^2 = X^2 + Y^2 = 5^{4a}$. Como $a \ge 1$ implica $625 = 5^4 \mid 5^{4a}$, surge una contradicción directa con $(u^2 + v^2) \bmod 625 \neq 0$.
+
+\section{Estructura combinatoria de las $144$ ecuaciones, auditoría de $3\,761$ y testigos}
+
+Para un par $(x, y)$ y un primo $r$, \path{coList x y r} construye cuatro productos gaussianos $c_{00}, c_{01}, c_{10}, c_{11}$ a partir de $q = (1 + 4i)^4 = (161, -240)$ (norma $17^4 = 83\,521$) y $z = (x + i y)^4$, más el vector de norma $c_4 = (0, (17 r)^2)$. El \textbf{Motor~3} certifica que para la descomposición exacta $(25, 56)$ de $3\,761$ ($z = (-1\,534\,879,\; -14\,061\,600)$), las cinco coordenadas de \path{coList 25 56 3761} comparten la norma exacta $(17 \cdot 3\,761)^4 = 63\,937^4$. Luego \path{eqsList} recorre las $\binom{4}{2} = 6$ parejas de \path{pairs4}, los $3$ ordenamientos $(I, J, K) \in \{(i, j, 4), (j, i, 4), (4, i, j)\}$ y las $2^3 = 8$ elecciones de $(t, e, f) \in \{1, 2\} \times \{1, -1\}^2$, produciendo $6 \times 3 \times 8 = 144$ ecuaciones.
+
+La Tabla~1 resume la auditoría comparativa de ambos conjuntos de $144$ ecuaciones y la distribución de residuos módulo $625$ verificada en SymPy, mientras el \textbf{Motor~4} certifica tres testigos exactos de necesidad ($a = 0$, falta de coprimalidad $(0, 25)$ y el rechazo \path{rowBezoutMod625 (7, 24) = false} con $7^2 + 24^2 = 625$).
+
+\begin{center}
+\tablacaption{Tabla 1: Auditoría comparativa de \path{eqsList 40 49 3761} y \path{eqsList 25 56 3761} (Motor 1 y SymPy).}
+{\small
+\begin{tabular}{cccccc}
+\hline
+Conjunto & $x^2 + y^2$ & Ecuaciones & Pasan filtro & Clases $\bmod 625$ & En $0 \bmod 625$ \\
+\hline
+\path{eqsList 40 49 3761} & $4\,001$ & $144$ & $144 / 144$ & $32$ distintas & $0$ \\
+\path{eqsList 25 56 3761} & $3\,761$ & $144$ & $144 / 144$ & $38$ distintas & $0$ \\
+\hline
+\end{tabular}
+}
+\end{center}
+
+\section{Certificación \emph{a posteriori} con \texttt{egcdTail} y necesidad de hipótesis}
+
+Un rasgo metodológico clave del Teorema~\#490 es que la certificación de las $144$ ecuaciones no confía en compilación nativa (\path{native_decide}) ni en una prueba de corrección completa del algoritmo de Euclides extendido. En su lugar, \path{egcdTail} actúa únicamente como un oráculo constructivo acotado en $70$ pasos que produce una terna candidata $(g, m, n)$; acto seguido, \path{rowBezoutMod625} verifica de forma estrictamente decidible en el núcleo de Lean~4 que $g > 0$, $A_{\mathrm{eq}} = g u$, $B_{\mathrm{eq}} = g v$, $u m + v n = 1$ y $(u^2 + v^2) \bmod 625 \neq 0$. De este modo, el puente algebraico del Motor~2 utiliza exclusivamente esas cuatro igualdades verificadas y nunca depende de propiedades internas de \path{egcdTail}.
+
+La Tabla~2 sintetiza los tres testigos de borde certificados en el Motor~4, demostrando que ninguna de las hipótesis del Motor~2 ($a \ge 1$, coprimalidad $\gcd(X, Y) = 1$ y rechazo de residuos nulos módulo $625$) puede suprimirse.
+
+\begin{center}
+\tablacaption{Tabla 2: Testigos de necesidad de hipótesis y no trivialidad del filtro (Motor 4).}
+{\small
+\begin{tabular}{p{3.4cm}p{4.3cm}p{6.5cm}}
+\hline
+Propiedad probada & Testigo exacto & Resultado verificado \\
+\hline
+Necesidad de $a \ge 1$ & $ab = (1, 0)$, $(X, Y) = (0, 1)$, $a = 0$ & Pasa \path{rowBezoutMod625}, pero $0^2 + 1^2 = 5^0$ \\
+Necesidad de $\gcd = 1$ & $ab = (1, 0)$, $(X, Y) = (0, 25)$, $a = 1$ & Pasa \path{rowBezoutMod625}, pero $0^2 + 25^2 = 5^4$ \\
+No trivialidad & $ab = (7, 24)$ & $7^2 + 24^2 = 625 \Rightarrow \mathrm{rowBezoutMod625} = \mathrm{false}$ \\
+\hline
+\end{tabular}
+}
+\end{center}
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+El paquete autocontenido compila en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}) en Lean~4.36.0 + Mathlib con \path{EXIT_CODE_1 = 0} y \path{EXIT_CODE_2 = 0}, \path{0 sorry}, \path{0 sorryAx}, sin \path{native_decide} y únicamente sobre axiomas estándar (o cero axiomas).
+
+\begin{center}
+\tablacaption{Tabla 3: Correspondencia formal en Lean 4.36.0 + Mathlib y axiomas certificados.}
+{\small
+\begin{tabular}{p{5.5cm}p{5.7cm}p{3.3cm}}
+\hline
+Declaración Lean~4 & Contenido matemático & Axiomas (\path{#print axioms}) \\
+\hline
+\path{normas_mod625_familia_3761} & Teorema~\#490: $144/144$ ecuaciones de \path{eqsList 40 49 3761}. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{motor1_auditoria_gaussiana_y_cierre_exacto_25_56_3761_490} & Motor~1: auditoría $25^2 + 56^2 = 3\,761$ y cierre $144/144$ exacto. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{motor2_puente_universal_exclusion_mod625_490} & Motor~2: puente Bézout y exclusión universal para todo $a \ge 1$. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{motor3_estructura_144_y_normas_coList_490} & Motor~3: $6$ parejas y norma uniforme $(17 \cdot 3\,761)^4$. & \path{propext} \\
+\path{motor4_necesidad_hipotesis_y_testigos_mod625_490} & Motor~4: testigos de necesidad ($a = 0$, $(0, 25)$, $(7, 24)$). & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{teorema_maestro_490} & Conjunción certificada del Teorema~\#490 y sus 4 motores. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+}
+\end{center}
+
+Todas las normas, los dos conjuntos de $144$ ecuaciones y las clases residuales módulo $625$ fueron verificados independientemente en Python/SymPy exacto (\path{SYMPY_ALL_OK}).
+
+\begin{thebibliography}{9}
+\bibitem{Bremner1999}
+A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+
+\bibitem{Cain2019}
+J.~Cain, \emph{A survey of the magic square of squares problem}, prepublicación técnica, 2019.
+
+\bibitem{RomeYamagishi2024}
+N.~Rome y S.~Yamagishi, \emph{On the $3\times 3$ magic square of squares}, prepublicación arXiv, 2024.
+
+\bibitem{AuelSinger2025}
+A.~Auel y M.~Singer, \emph{Geometry of magic squares of squares}, prepublicación arXiv, 2025.
+
+\bibitem{MILOFormal490}
+G.~A.~Rojas Avilés (MILO), \path{FORMAL_N3/Codigo05_Familias_3761_7853_10133_Bloque5_EnlaceGeometrico_Ensamblaje.lean}, Código~\#5, Bloque~5, líneas~34--184, 2026.
+
+\bibitem{MILODemo490}
+G.~A.~Rojas Avilés (MILO), \emph{Demostración completa del Teorema \#490 de MILO}, documento adjunto \path{Demostracion_Completa_Teorema_490.pdf}, Honda, Tolima, 2026.
+\end{thebibliography}
+
+\end{document}

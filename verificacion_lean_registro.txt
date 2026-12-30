@@ -1,0 +1,19 @@
+LEAN_VERSION: Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+EXIT_CODE_1: 0
+EXIT_CODE_2: 0
+LEAN_ACTIVOS: 0
+0
+--- SALIDA Teorema490NormasMod625.lean ---
+'MILO.Codigo05.Bloque5.normas_mod625_familia_3761' depends on axioms: [propext, Classical.choice, Quot.sound]
+--- SALIDA Teorema490NormasMod625Verificado.lean ---
+'MILO.Teorema490Verificado.motor1_auditoria_gaussiana_y_cierre_exacto_25_56_3761_490' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema490Verificado.motor2_puente_universal_exclusion_mod625_490' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema490Verificado.motor3_estructura_144_y_normas_coList_490' depends on axioms: [propext]
+'MILO.Teorema490Verificado.motor4_necesidad_hipotesis_y_testigos_mod625_490' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema490Verificado.teorema_maestro_490' depends on axioms: [propext, Classical.choice, Quot.sound]
